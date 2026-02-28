@@ -7,10 +7,8 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <NavigationContainer>
           <AppNavigator />
           {/* <StatusBar style="auto" /> */}
-        </NavigationContainer>
       </AuthProvider>
     </SafeAreaProvider>
   );

@@ -5,189 +5,242 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
+  SafeAreaView,
+  StatusBar,
   ScrollView,
+  Image,
 } from 'react-native';
-import { useAuth } from '../contexts/AuthContext';
+import { Ionicons } from '@expo/vector-icons';
 
 const LoginScreen = ({ navigation }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLogin, setIsLogin] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const { login, register } = useAuth();
-
-  const handleSubmit = async () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      if (isLogin) {
-        await login(email, password);
-      } else {
-        await register(email, password);
-        Alert.alert('Success', 'Registration successful! Please login.');
-        setIsLogin(true);
-      }
-    } catch (error) {
-      Alert.alert('Error', error.message || 'Authentication failed');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [phoneNumber, setPhoneNumber] = useState('');
 
   return (
-    <KeyboardAvoidingView 
-      style={styles.container} 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.logo}>E-KOM</Text>
-          <Text style={styles.subtitle}>
-            {isLogin ? 'Welcome back!' : 'Create your account'}
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back" size={24} color="black" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Login or Signup</Text>
+          <View style={{ width: 24 }} />
+        </View>
+
+        {/* App Logo */}
+        <View style={styles.logoContainer}>
+          <View style={styles.logo}>
+            <Ionicons name="bag-outline" size={40} color="black" />
+          </View>
+        </View>
+
+        {/* Welcome Message */}
+        <View style={styles.welcomeContainer}>
+          <Text style={styles.welcomeTitle}>Welcome to E-Kom</Text>
+          <Text style={styles.welcomeSubtitle}>
+            Discover & shop the best local styles
           </Text>
         </View>
 
-        <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email</Text>
+        {/* Phone Number Input */}
+        <View style={styles.inputContainer}>
+          <Text style={styles.inputLabel}>PHONE NUMBER</Text>
+          <View style={styles.phoneInputContainer}>
+            <Text style={styles.countryCode}>+91</Text>
             <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="Enter your email"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
+              style={styles.phoneInput}
+              placeholder="Enter mobile number"
+              placeholderTextColor="#999"
+              value={phoneNumber}
+              onChangeText={setPhoneNumber}
+              keyboardType="phone-pad"
+              maxLength={10}
             />
           </View>
+        </View>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Password</Text>
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Enter your password"
-              secureTextEntry
-            />
+        {/* Send OTP Button */}
+        <TouchableOpacity 
+          style={styles.otpButton}
+          onPress={() => navigation.navigate('Main')}
+        >
+          <Text style={styles.otpButtonText}>Send OTP</Text>
+        </TouchableOpacity>
+
+        {/* Social Login */}
+        <View style={styles.socialContainer}>
+          <Text style={styles.socialText}>or continue with</Text>
+          <View style={styles.socialButtons}>
+            <TouchableOpacity style={styles.socialButton}>
+              <Ionicons name="logo-google" size={20} color="#4285F4" />
+              <Text style={styles.socialButtonText}>G Google</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.socialButton}>
+              <Ionicons name="logo-facebook" size={20} color="#1877F2" />
+              <Text style={styles.socialButtonText}>f Facebook</Text>
+            </TouchableOpacity>
           </View>
+        </View>
 
-          <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleSubmit}
-            disabled={loading}
-          >
-            <Text style={styles.buttonText}>
-              {loading ? 'Loading...' : (isLogin ? 'Login' : 'Register')}
-            </Text>
-          </TouchableOpacity>
+        {/* Terms and Privacy */}
+        <View style={styles.termsContainer}>
+          <Text style={styles.termsText}>
+            By continuing, you agree to E-Kom's{' '}
+            <Text style={styles.linkText}>Terms of Service</Text> and{' '}
+            <Text style={styles.linkText}>Privacy Policy</Text>
+          </Text>
+        </View>
 
-          <TouchableOpacity
-            style={styles.switchButton}
-            onPress={() => setIsLogin(!isLogin)}
-          >
-            <Text style={styles.switchText}>
-              {isLogin 
-                ? "Don't have an account? Register" 
-                : 'Already have an account? Login'
-              }
-            </Text>
-          </TouchableOpacity>
+        {/* Security Message */}
+        <View style={styles.securityContainer}>
+          <Ionicons name="lock-closed" size={12} color="#666" />
+          <Text style={styles.securityText}>Secure 256-bit encrypted login</Text>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: 'white',
   },
   scrollContainer: {
     flexGrow: 1,
-    justifyContent: 'center',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 20,
+    paddingBottom: 30,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: 'black',
+  },
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  logo: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  welcomeContainer: {
     alignItems: 'center',
     marginBottom: 40,
   },
-  logo: {
-    fontSize: 32,
+  welcomeTitle: {
+    fontSize: 24,
     fontWeight: 'bold',
-    color: '#000',
+    color: 'black',
     marginBottom: 8,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#000',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
+  welcomeSubtitle: {
+    fontSize: 14,
     color: '#666',
-  },
-  form: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+    textAlign: 'center',
   },
   inputContainer: {
-    marginBottom: 20,
+    marginBottom: 30,
   },
-  label: {
-    fontSize: 16,
+  inputLabel: {
+    fontSize: 12,
     fontWeight: '600',
-    color: '#000',
+    color: '#333',
     marginBottom: 8,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: '#e1e8ed',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    backgroundColor: '#f8f9fa',
-  },
-  button: {
-    backgroundColor: '#000',
-    borderRadius: 8,
-    padding: 16,
+  phoneInputContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 15,
   },
-  buttonDisabled: {
-    backgroundColor: '#bdc3c7',
+  countryCode: {
+    fontSize: 16,
+    color: '#333',
+    marginRight: 10,
   },
-  buttonText: {
+  phoneInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#333',
+    paddingVertical: 15,
+  },
+  otpButton: {
+    backgroundColor: 'black',
+    borderRadius: 8,
+    paddingVertical: 15,
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  otpButtonText: {
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
   },
-  switchButton: {
-    marginTop: 20,
-    alignItems: 'center',
+  socialContainer: {
+    marginBottom: 30,
   },
-  switchText: {
-    color: '#000',
+  socialText: {
+    textAlign: 'center',
+    color: '#666',
+    marginBottom: 15,
+  },
+  socialButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  socialButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    width: '48%',
+    justifyContent: 'center',
+  },
+  socialButtonText: {
+    marginLeft: 8,
     fontSize: 14,
+    color: '#333',
+  },
+  termsContainer: {
+    marginBottom: 20,
+  },
+  termsText: {
+    textAlign: 'center',
+    fontSize: 12,
+    color: '#666',
+    lineHeight: 18,
+  },
+  linkText: {
+    color: '#007AFF',
+    textDecorationLine: 'underline',
+  },
+  securityContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  securityText: {
+    marginLeft: 5,
+    fontSize: 12,
+    color: '#666',
   },
 });
 

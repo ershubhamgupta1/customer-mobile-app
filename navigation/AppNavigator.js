@@ -1,172 +1,81 @@
 import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet, View, Text, ActivityIndicator } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAuth } from '../contexts/AuthContext';
-import { FontAwesome5 } from '@expo/vector-icons';
-import Octicons from '@expo/vector-icons/Octicons';
+import { createStackNavigator } from '@react-navigation/stack';
+import { Ionicons } from '@expo/vector-icons';
 
-import HomeScreen from '../screens/HomeScreen';
-import OrdersScreen from '../screens/OrdersScreen';
-import AddProductScreen from '../screens/AddProductScreen';
-import SettingsScreen from '../screens/SettingsScreen';
-import AnalyticsScreen from '../screens/AnalyticsScreen';
 import LoginScreen from '../screens/LoginScreen';
+import HomeScreen from '../screens/HomeScreen';
+import ReelsScreen from '../screens/ReelsScreen';
+import SearchScreen from '../screens/SearchScreen';
+import CartScreen from '../screens/CartScreen';
+import ProfileScreen from '../screens/ProfileScreen';
+import ShopProfileScreen from '../screens/ShopProfileScreen';
+import WishlistScreen from '../screens/WishlistScreen';
+
+// Placeholder screens for missing tabs
+const DiscoverScreen = () => null;
+const MarketScreen = () => null;
 
 const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
 
-const MainTabs = () => {
-  const insets = useSafeAreaInsets();
-  
+const BottomTabNavigator = () => {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
-          
-          if (route.name === 'Home') {
-            iconName = 'home';
-            return <FontAwesome5 name={iconName} size={20} color={color} />;
-          } else if (route.name === 'Orders') {
-            iconName = 'box-open';
-            return <FontAwesome5 name={iconName} size={20} color={color} />;
-          } else if (route.name === 'Add') {
-            iconName = 'plus';
-            return <FontAwesome5 name={iconName} size={20} color={color} />;
-          } else if (route.name === 'Analytics') {
-            iconName = 'graph';
-            return <Octicons name={iconName} size={20} color={color} />;
-          } else if (route.name === 'Settings') {
-            iconName = 'cog';
-            return <FontAwesome5 name={iconName} size={20} color={color} />;
+
+          if (route.name === 'Discover') {
+            iconName = focused ? 'home' : 'home-outline';
+          } else if (route.name === 'Market') {
+            iconName = focused ? 'storefront' : 'storefront-outline';
+          } else if (route.name === 'Search') {
+            iconName = focused ? 'search' : 'search-outline';
+          } else if (route.name === 'Cart') {
+            iconName = focused ? 'cart' : 'cart-outline';
+          } else if (route.name === 'Reels') {
+            iconName = focused ? 'play-circle' : 'play-circle-outline';
+          } else if (route.name === 'Wishlist') {
+            iconName = focused ? 'heart' : 'heart-outline';
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'person' : 'person-outline';
           }
-          
-          return <FontAwesome5 name={iconName} size={20} color={color} />;
+
+          return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#000',
-        tabBarInactiveTintColor: '#666',
-        tabBarStyle: [styles.tabBar, { marginBottom: Math.max(insets.bottom, 5) }],
-        tabBarLabelStyle: styles.tabLabel,
-        tabBarShowLabel: true,
-        headerStyle: styles.header,
-        headerTitleStyle: styles.headerTitle,
+        tabBarActiveTintColor: 'black',
+        tabBarInactiveTintColor: 'gray',
+        tabBarStyle: {
+          backgroundColor: 'white',
+          borderTopWidth: 1,
+          borderTopColor: '#e0e0e0',
+        },
+        headerShown: false,
       })}
     >
-      <Tab.Screen 
-        name="Home" 
-        component={HomeScreen}
-        options={{ 
-          headerShown: false,
-          tabBarLabel: 'Home'
-        }}
-      />
-      <Tab.Screen 
-        name="Orders" 
-        component={OrdersScreen}
-        options={{ 
-          headerShown: false,
-          tabBarLabel: 'Inventory'
-        }}
-      />
-      <Tab.Screen 
-        name="Add" 
-        component={AddProductScreen}
-        options={{ 
-          headerShown: false,
-          tabBarLabel: 'Add',
-          tabBarIcon: ({ focused, color, size }) => (
-            <View style={[styles.addButton, focused && styles.addButtonFocused, { marginBottom: 24 }]}>
-              <FontAwesome5 name="plus" size={20} color={focused ? '#fff' : color} />
-            </View>
-          )
-        }}
-      />
-      <Tab.Screen 
-        name="Analytics" 
-        component={AnalyticsScreen}
-        options={{ 
-          headerShown: false,
-          tabBarLabel: 'Sales'
-        }}
-      />
-      <Tab.Screen 
-        name="Settings" 
-        component={SettingsScreen}
-        options={{ 
-          headerShown: false,
-          tabBarLabel: 'Settings'
-        }}
-      />
+      <Tab.Screen name="Discover" component={HomeScreen} />
+      <Tab.Screen name="Market" component={MarketScreen} />
+      <Tab.Screen name="Search" component={SearchScreen} />
+      <Tab.Screen name="Cart" component={CartScreen} />
+      <Tab.Screen name="Reels" component={ReelsScreen} />
+      <Tab.Screen name="Wishlist" component={WishlistScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
 };
 
 const AppNavigator = () => {
-  const { isAuthenticated, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#000" />
-      </View>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <LoginScreen />;
-  }
-
-  return <MainTabs />;
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {/* <Stack.Screen name="Login" component={LoginScreen} /> */}
+        <Stack.Screen name="Main" component={BottomTabNavigator} />
+        <Stack.Screen name="ShopProfile" component={ShopProfileScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
 };
-
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f8f9fa',
-  },
-  header: {
-    backgroundColor: '#fff',
-    elevation: 0,
-    shadowOpacity: 0,
-    borderBottomWidth: 0,
-  },
-  headerTitle: {
-    fontWeight: 'bold',
-    fontSize: 18,
-  },
-  tabBar: {
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
-    height: 80,
-    paddingBottom: 5,
-  },
-  tabLabel: {
-    fontSize: 11,
-    marginTop: 4,
-    marginBottom: 4,
-    color: '#000',
-  },
-  tabIcon: {
-    fontSize: 24,
-  },
-  addButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 28,
-    backgroundColor: '#f0f0f0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  addButtonFocused: {
-    backgroundColor: '#000',
-  },
-  addIcon: {
-    fontWeight: 'bold',
-  },
-});
 
 export default AppNavigator;
